@@ -196,6 +196,10 @@
   </div>
 
   <div class="card">
+    <div class="field" style="margin-bottom: 8px;">
+      <label>Cliente (opcional)</label>
+      <input type="text" id="cliente-input" placeholder="Consumidor Final">
+    </div>
     <div class="pay-grid">
       <div class="field">
         <label>Método de pago</label>
@@ -383,6 +387,7 @@
       btnCobrar.disabled = true;
 
       const total = obtenerTotal();
+      const cliente = (document.getElementById('cliente-input').value || "").trim() || "Consumidor Final";
       const metodo = document.getElementById('metodo-pago').value;
       const recibidoInput = Number(document.getElementById('recibido-input').value) || total;
       const vueltas = Math.max(0, recibidoInput - total);
@@ -397,9 +402,10 @@
         "  Kennedy Central, Bogota",
         "     Cel: 312-5756581",
         "------------------------------",
-        `Recibo: ${facturaId}`,
-        `Fecha : ${fechaStr} ${horaStr}`,
-        `Pago  : ${metodo}`,
+        `Recibo : ${facturaId}`,
+        `Fecha  : ${fechaStr} ${horaStr}`,
+        `Cliente: ${cliente}`,
+        `Pago   : ${metodo}`,
         "------------------------------"
       ];
       carrito.forEach(p => {
@@ -428,6 +434,7 @@
             tipo: "VENTA_POS",
             factura: facturaId,
             fecha: `${fechaStr} ${horaStr}`,
+            cliente: cliente,
             metodo: metodo,
             total: total,
             recibido: recibidoInput,
@@ -453,6 +460,7 @@
       document.getElementById('modal-recibo').style.display = "none";
       carrito = [];
       document.getElementById('recibido-input').value = "";
+      document.getElementById('cliente-input').value = "";
       renderCarrito();
     }
 
@@ -492,3 +500,10 @@
   </script>
 </body>
 </html>
+```[cite: 1]
+
+### Qué se añadió respecto al `pos.html` anterior
+* Campo **Cliente (opcional)** en la tarjeta de pago, enviando `Consumidor Final` si queda vacío[cite: 1].
+* Inclusión de `cliente` en el JSON del `POST` y limpieza del campo al cerrar el recibo[cite: 1].
+
+Recuerda publicar una **Nueva versión** en Google Apps Script con el `doPost(e)` actualizado para que escriba las filas en las columnas A–H de tu pestaña de ventas realizadas.
