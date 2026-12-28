@@ -171,7 +171,7 @@
 <body>
 
   <div class="top-bar">
-    <h2>Librería Logos — POS Móvil V.104</h2>
+    <h2>Librería Logos — POS Móvil V.105</h2>
     <a class="nav-link" href="./index.html">Inventario</a>
   </div>
 
@@ -245,6 +245,7 @@
       <div class="modal-actions">
         <button class="btn btn-green" onclick="enviarWhatsApp()">Enviar por WhatsApp</button>
         <button class="btn btn-blue" onclick="window.print()">Imprimir / Guardar PDF</button>
+        <button id="btn-imprimir-caja" class="btn btn-dark" onclick="imprimirEnCaja()">Imprimir en caja (POS)</button>
         <button class="btn btn-dark" onclick="cerrarRecibo()">Nueva Venta</button>
       </div>
     </div>
@@ -252,12 +253,15 @@
 
   <script>
     const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbxz6nhlLlF_iNFkHBOSUERsh43tr2tUQaJBUHlRehTwg4l1VOH9xLmxM-Eq-suz6RE-/exec";
+    const URL_IMPRESORA_CAJA = "http://192.168.137.1:8765/imprimir";
+    const TOKEN_IMPRESORA_CAJA = "LOGOS-POS-2026";
 
     let inventarioDB = {};
     let carrito = [];
     let bloqueado = false;
     let enviandoVenta = false;
     let ultimoReciboTexto = "";
+    let ultimaVentaPayload = null;
 
     async function cargarInventario() {
       try {
@@ -468,6 +472,19 @@
       lineas.push("------------------------------");
       lineas.push("  ¡Gracias por su compra!");
 
+      const payloadVenta = {
+        tipo: "VENTA_POS",
+        factura: facturaId,
+        fecha: `${fechaStr} ${horaStr}`,
+        cliente: cliente,
+        metodo: metodo,
+        total: total,
+        recibido: recibidoInput,
+        vueltas: vueltas,
+        items: carrito.map(p => ({ ...p }))
+      };
+      ultimaVentaPayload = payloadVenta;
+
       ultimoReciboTexto = lineas.join("\n");
       document.getElementById('texto-recibo').innerText = ultimoReciboTexto;
       document.getElementById('modal-recibo').style.display = "flex";
@@ -477,17 +494,7 @@
         await fetch(URL_APPS_SCRIPT, {
           method: "POST",
           mode: "no-cors",
-          body: JSON.stringify({
-            tipo: "VENTA_POS",
-            factura: facturaId,
-            fecha: `${fechaStr} ${horaStr}`,
-            cliente: cliente,
-            metodo: metodo,
-            total: total,
-            recibido: recibidoInput,
-            vueltas: vueltas,
-            items: carrito
-          })
+          body: JSON.stringify(payloadVenta)
         });
         document.getElementById('status').innerText = "✓ Venta registrada en Sheets";
       } catch (e) {
@@ -495,6 +502,32 @@
       } finally {
         enviandoVenta = false;
         btnCobrar.disabled = false;
+      }
+    }
+
+    async function imprimirEnCaja() {
+      if (!ultimaVentaPayload) return;
+      const btn = document.getElementById('btn-imprimir-caja');
+      btn.disabled = true;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      try {
+        const res = await fetch(URL_IMPRESORA_CAJA, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-POS-Token": TOKEN_IMPRESORA_CAJA
+          },
+          body: JSON.stringify(ultimaVentaPayload),
+          signal: ctrl.signal
+        });
+        const data = await res.json();
+        alert(data.ok ? `Recibo ${data.factura} enviado a IMPRESORA_POS.` : `Error: ${data.error}`);
+      } catch (e) {
+        alert("No se pudo conectar con la impresora de caja (revisa Wi-Fi / PC encendida).");
+      } finally {
+        clearTimeout(timer);
+        btn.disabled = false;
       }
     }
 
@@ -506,6 +539,7 @@
     function cerrarRecibo() {
       document.getElementById('modal-recibo').style.display = "none";
       carrito = [];
+      ultimaVentaPayload = null;
       document.getElementById('recibido-input').value = "";
       document.getElementById('cliente-input').value = "";
       document.getElementById('metodo-pago').value = "Efectivo";
@@ -550,3 +584,4 @@
   </script>
 </body>
 </html>
+```[cite: 3, 4]
