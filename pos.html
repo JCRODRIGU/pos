@@ -429,7 +429,6 @@
         await fetch(URL_APPS_SCRIPT, {
           method: "POST",
           mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             tipo: "VENTA_POS",
             factura: facturaId,
