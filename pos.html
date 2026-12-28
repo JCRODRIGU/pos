@@ -128,6 +128,11 @@
       width: 100%; padding: 9px; border-radius: 8px;
       border: 1px solid #444; background: #252525; color: #fff; font-size: 0.95rem;
     }
+    .field input:disabled {
+      background: #1c1c1c;
+      color: #9be7b8;
+      opacity: 0.9;
+    }
 
     .bottom-bar {
       position: fixed; bottom: 0; left: 0; right: 0;
@@ -166,7 +171,7 @@
 <body>
 
   <div class="top-bar">
-    <h2>Librería Logos — POS Móvil V.102</h2>
+    <h2>Librería Logos — POS Móvil V.103</h2>
     <a class="nav-link" href="./index.html">Inventario</a>
   </div>
 
@@ -203,7 +208,7 @@
     <div class="pay-grid">
       <div class="field">
         <label>Método de pago</label>
-        <select id="metodo-pago">
+        <select id="metodo-pago" onchange="manejarCambioMetodoPago()">
           <option value="Efectivo">Efectivo</option>
           <option value="Nequi">Nequi</option>
           <option value="Daviplata">Daviplata</option>
@@ -212,7 +217,7 @@
         </select>
       </div>
       <div class="field">
-        <label>Efectivo recibido ($)</label>
+        <label id="recibido-label">Efectivo recibido ($)</label>
         <input type="number" id="recibido-input" placeholder="Ej: 50000" oninput="actualizarTotales()">
       </div>
     </div>
@@ -350,11 +355,45 @@
       return carrito.reduce((acc, p) => acc + (p.precio * p.cantidad), 0);
     }
 
+    function esPagoEfectivo() {
+      return document.getElementById('metodo-pago').value === "Efectivo";
+    }
+
+    function manejarCambioMetodoPago() {
+      const inputRecibido = document.getElementById('recibido-input');
+      const labelRecibido = document.getElementById('recibido-label');
+      const total = obtenerTotal();
+
+      if (esPagoEfectivo()) {
+        inputRecibido.disabled = false;
+        inputRecibido.placeholder = "Ej: 50000";
+        labelRecibido.innerText = "Efectivo recibido ($)";
+        if (Number(inputRecibido.value) === total && total > 0) {
+          inputRecibido.value = "";
+        }
+      } else {
+        inputRecibido.disabled = true;
+        inputRecibido.placeholder = "Pago exacto";
+        labelRecibido.innerText = "Valor exacto ($)";
+        inputRecibido.value = total > 0 ? total : "";
+      }
+      actualizarTotales();
+    }
+
     function actualizarTotales() {
       const total = obtenerTotal();
+      const inputRecibido = document.getElementById('recibido-input');
       document.getElementById('total-display').innerText = `$${total.toLocaleString('es-CO')}`;
-      const recibido = Number(document.getElementById('recibido-input').value) || 0;
-      const vueltas = recibido > 0 ? Math.max(0, recibido - total) : 0;
+
+      if (!esPagoEfectivo()) {
+        inputRecibido.disabled = true;
+        inputRecibido.value = total > 0 ? total : "";
+        document.getElementById('vueltas-display').innerText = "$0";
+        return;
+      }
+
+      const recibido = Number(inputRecibido.value) || 0;
+      const vueltas = recibido > total ? recibido - total : 0;
       document.getElementById('vueltas-display').innerText = `$${vueltas.toLocaleString('es-CO')}`;
     }
 
@@ -382,15 +421,24 @@
         if (carrito.length === 0) alert("Agrega al menos un producto.");
         return;
       }
+
+      const total = obtenerTotal();
+      const metodo = document.getElementById('metodo-pago').value;
+      const esEfectivo = metodo === "Efectivo";
+      const recibidoRaw = Number(document.getElementById('recibido-input').value) || 0;
+
+      if (esEfectivo && recibidoRaw > 0 && recibidoRaw < total) {
+        alert(`Efectivo insuficiente. Faltan $${(total - recibidoRaw).toLocaleString('es-CO')}.`);
+        return;
+      }
+
       enviandoVenta = true;
       const btnCobrar = document.getElementById('btn-cobrar');
       btnCobrar.disabled = true;
 
-      const total = obtenerTotal();
       const cliente = (document.getElementById('cliente-input').value || "").trim() || "Consumidor Final";
-      const metodo = document.getElementById('metodo-pago').value;
-      const recibidoInput = Number(document.getElementById('recibido-input').value) || total;
-      const vueltas = Math.max(0, recibidoInput - total);
+      const recibidoInput = esEfectivo ? (recibidoRaw > 0 ? recibidoRaw : total) : total;
+      const vueltas = esEfectivo ? Math.max(0, recibidoInput - total) : 0;
       const ahora = new Date();
       const fechaStr = ahora.toLocaleDateString('es-CO');
       const horaStr = ahora.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
@@ -460,6 +508,8 @@
       carrito = [];
       document.getElementById('recibido-input').value = "";
       document.getElementById('cliente-input').value = "";
+      document.getElementById('metodo-pago').value = "Efectivo";
+      manejarCambioMetodoPago();
       renderCarrito();
     }
 
@@ -494,8 +544,12 @@
       });
     }
 
+    manejarCambioMetodoPago();
     cargarInventario();
     iniciarEscaner();
   </script>
 </body>
 </html>
+```[cite: 3]
+
+¿Qué otro retoque quieres hacer en `pos.html` (por ejemplo, agregar métodos como `Llave-O`/`Llave-J` o limpiar el código de prueba `V39-OK` en Apps Script)?
