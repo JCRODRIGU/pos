@@ -97,10 +97,10 @@
     .btn-green { background: var(--green); color: #111; }
     .btn-dark { background: #2c2c2c; color: #fff; border: 1px solid #444; }
 
-    #resultados-busqueda { max-height: 150px; overflow-y: auto; margin-top: 6px; }
+    #resultados-busqueda { max-height: 190px; overflow-y: auto; margin-top: 6px; }
     .res-item {
       padding: 8px; border-bottom: 1px solid #2f2f2f; cursor: pointer;
-      display: flex; justify-content: space-between; font-size: 0.88rem;
+      display: flex; justify-content: space-between; gap: 8px; font-size: 0.88rem;
     }
     .res-item:active { background: #2c2c2c; }
 
@@ -171,7 +171,7 @@
 <body>
 
   <div class="top-bar">
-    <h2>Librería Logos — POS Móvil V.10.7</h2>
+    <h2>Librería Logos — POS Móvil V.10.8</h2>
     <a class="nav-link" href="./index.html">Inventario</a>
   </div>
 
@@ -182,7 +182,7 @@
 
   <div class="card">
     <div class="search-row">
-      <input type="text" id="buscar-input" placeholder="Buscar por código o nombre..." oninput="filtrarManual()">
+      <input type="text" id="buscar-input" placeholder="Buscar por código, nombre o ej: poc34..." oninput="filtrarManual()">
       <button class="btn btn-dark" onclick="limpiarBusqueda()">✕</button>
     </div>
     <div id="resultados-busqueda"></div>
@@ -263,9 +263,46 @@
     let ultimoReciboTexto = "";
     let ultimaVentaPayload = null;
 
+    function normalizarTexto(texto) {
+      return String(texto ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function parsearPrecio(valor) {
+      if (typeof valor === "number") return Number.isFinite(valor) ? valor : 0;
+      const limpio = String(valor ?? "").replace(/[^\d.-]/g, "");
+      const num = Number(limpio);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function buscarItemPorCodigo(codigo) {
+      const codLimpio = String(codigo ?? "").trim();
+      if (!codLimpio) return null;
+
+      if (Array.isArray(inventarioDB)) {
+        const found = inventarioDB.find(p => String(p.codigo ?? p.id ?? "").trim() === codLimpio);
+        return found ? { codigo: codLimpio, info: found } : null;
+      }
+
+      if (inventarioDB[codLimpio]) {
+        return { codigo: codLimpio, info: inventarioDB[codLimpio] };
+      }
+
+      const target = codLimpio.toLowerCase();
+      for (const [k, v] of Object.entries(inventarioDB || {})) {
+        if (String(k).trim().toLowerCase() === target) {
+          return { codigo: String(k).trim(), info: v };
+        }
+      }
+      return null;
+    }
+
     async function cargarInventario() {
       try {
-        const res = await fetch(URL_APPS_SCRIPT);
+        const res = await fetch(`${URL_APPS_SCRIPT}?t=${Date.now()}`, { cache: "no-store" });
         inventarioDB = await res.json();
         document.getElementById('status').innerText = "✓ Listo para escanear y vender";
       } catch (err) {
@@ -291,19 +328,20 @@
     }
 
     function agregarAlCarrito(codigo) {
-      const item = inventarioDB[codigo];
-      if (!item) {
+      const encontrado = buscarItemPorCodigo(codigo);
+      if (!encontrado || !encontrado.info) {
         document.getElementById('status').innerText = `⛔ Código no encontrado: ${codigo}`;
         return;
       }
-      const existente = carrito.find(p => p.codigo === codigo);
+      const { codigo: codFinal, info: item } = encontrado;
+      const existente = carrito.find(p => p.codigo === codFinal);
       if (existente) {
         existente.cantidad += 1;
       } else {
         carrito.push({
-          codigo: codigo,
+          codigo: codFinal,
           producto: item.producto,
-          precio: Number(item.precio) || 0,
+          precio: parsearPrecio(item.precio),
           cantidad: 1
         });
       }
@@ -401,23 +439,65 @@
       document.getElementById('vueltas-display').innerText = `$${vueltas.toLocaleString('es-CO')}`;
     }
 
+    function coincideToken(token, codNorm, prodNorm, precioNum) {
+      if (/^\d+$/.test(token)) {
+        const precioStr = String(Math.round(precioNum));
+        const milesStr = String(Math.round(precioNum / 1000));
+        const matchPrecio =
+          precioStr.startsWith(token) ||
+          milesStr === token ||
+          milesStr.startsWith(token);
+        return matchPrecio || codNorm.includes(token) || prodNorm.includes(token);
+      }
+
+      const texto = `${codNorm} ${prodNorm}`;
+      return texto.includes(token);
+    }
+
     function filtrarManual() {
-      const q = document.getElementById('buscar-input').value.trim().toLowerCase();
+      const qRaw = document.getElementById('buscar-input').value;
+      const q = normalizarTexto(qRaw);
       const box = document.getElementById('resultados-busqueda');
       if (q.length < 2) { box.innerHTML = ""; return; }
 
-      const matches = Object.entries(inventarioDB)
-        .filter(([cod, info]) =>
-          cod.toLowerCase().includes(q) || (info.producto || "").toLowerCase().includes(q)
-        )
-        .slice(0, 8);
+      const qExpandido = q
+        .replace(/([a-z]+)(\d+)/g, '$1 $2')
+        .replace(/(\d+)([a-z]+)/g, '$1 $2');
+      const tokens = qExpandido.split(/\s+/).filter(Boolean);
 
-      box.innerHTML = matches.map(([cod, info]) => `
-        <div class="res-item" onclick="agregarAlCarrito('${cod}'); limpiarBusqueda();">
-          <span>${info.producto}</span>
-          <strong style="color:var(--green);">$${Number(info.precio).toLocaleString('es-CO')}</strong>
-        </div>
-      `).join('');
+      const entradas = Array.isArray(inventarioDB)
+        ? inventarioDB.map(item => [String(item.codigo ?? item.id ?? "").trim(), item])
+        : Object.entries(inventarioDB || {});
+
+      const matches = entradas.filter(([cod, info]) => {
+        if (!info || typeof info !== "object") return false;
+        const codNorm = normalizarTexto(cod);
+        const prodNorm = normalizarTexto(info.producto);
+        const precioNum = parsearPrecio(info.precio);
+        return tokens.every(token => coincideToken(token, codNorm, prodNorm, precioNum));
+      });
+
+      if (matches.length === 0) {
+        box.innerHTML = `<div class="res-item" style="color:#aaa;">Sin coincidencias</div>`;
+        return;
+      }
+
+      const visibles = matches.slice(0, 30);
+      const aviso = matches.length > 30
+        ? `<div class="res-item" style="color:#aaa; cursor:default;">Mostrando 30 de ${matches.length} — escribe más detalle para filtrar</div>`
+        : "";
+
+      box.innerHTML = visibles.map(([cod, info]) => {
+        const codLimpio = String(cod).trim();
+        const precioNum = parsearPrecio(info.precio);
+        const codEscapado = codLimpio.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        return `
+          <div class="res-item" onclick="agregarAlCarrito('${codEscapado}'); limpiarBusqueda();">
+            <span>${info.producto} <small style="color:#888;">(${codLimpio})</small></span>
+            <strong style="color:var(--green);">$${precioNum.toLocaleString('es-CO')}</strong>
+          </div>
+        `;
+      }).join('') + aviso;
     }
 
     async function finalizarVenta() {
@@ -584,3 +664,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
