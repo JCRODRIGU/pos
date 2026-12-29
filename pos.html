@@ -15,7 +15,7 @@
       --blue: #3498db;
       --red: #e74c3c;
       --accent: #00e676;
-      --font-scale: 1.22; /* Ajusta aquí si quieres más (1.3) o menos (1.1) */
+      --font-scale: 1.22;
     }
     html {
       font-size: calc(16px * var(--font-scale));
@@ -103,12 +103,17 @@
     .btn-green { background: var(--green); color: #111; }
     .btn-dark { background: #2c2c2c; color: #fff; border: 1px solid #444; }
 
-    #resultados-busqueda { max-height: 230px; overflow-y: auto; margin-top: 8px; }
+    #resultados-busqueda { max-height: 250px; overflow-y: auto; margin-top: 8px; }
     .res-item {
       padding: 10px 8px; border-bottom: 1px solid #2f2f2f; cursor: pointer;
-      display: flex; justify-content: space-between; gap: 8px; font-size: 0.98rem;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; font-size: 0.98rem;
     }
-    .res-item small { font-size: 0.82rem; }
+    .res-main { flex: 1; min-width: 0; }
+    .res-title { color: #fff; font-weight: 600; }
+    .res-meta { font-size: 0.82rem; color: #9e9e9e; margin-top: 2px; }
+    .res-stock-zero { color: #ff7675; font-weight: 700; }
+    .res-price { color: var(--green); font-weight: 700; white-space: nowrap; }
     .res-item:active { background: #2c2c2c; }
 
     .cart-header {
@@ -178,7 +183,7 @@
 <body>
 
   <div class="top-bar">
-    <h2>Librería Logos — POS Móvil V.10.16</h2>
+    <h2>Librería Logos — POS Móvil V.10.17</h2>
     <a class="nav-link" href="./index.html">Inventario</a>
   </div>
 
@@ -259,7 +264,7 @@
   </div>
 
   <script>
-    const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbxMJc_PbVhg2U9hY7j8BXpcm38w-AHIwMFoqlqS6p6LXDqhf02mLGjvuMW0LlSz1vm5/exec";
+    const URL_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbxz6nhlLlF_iNFkHBOSUERsh43tr2tUQaJBUHlRehTwg4l1VOH9xLmxM-Eq-suz6RE-/exec";
     const URL_IMPRESORA_CAJA = "https://lloyd-millennium-converted-lace.trycloudflare.com/imprimir";
     const TOKEN_IMPRESORA_CAJA = "LOGOS-POS-2026";
 
@@ -285,6 +290,29 @@
       const limpio = String(valor ?? "").replace(/[^\d.-]/g, "");
       const num = Number(limpio);
       return Number.isFinite(num) ? num : 0;
+    }
+
+    function obtenerStock(info) {
+      if (!info || typeof info !== "object") return null;
+      const candidatos = [info.stock, info.existencias, info.cantidad, info.disponible, info.inventario];
+      for (const val of candidatos) {
+        if (val !== undefined && val !== null && String(val).trim() !== "") {
+          const num = Number(String(val).replace(/[^\d.-]/g, ""));
+          return Number.isFinite(num) ? num : String(val).trim();
+        }
+      }
+      return null;
+    }
+
+    function obtenerUbicacion(info) {
+      if (!info || typeof info !== "object") return "";
+      const candidatos = [info.ubicacion, info.estante, info.zona, info.seccion, info.pasillo, info.loc];
+      for (const val of candidatos) {
+        if (val !== undefined && val !== null && String(val).trim() !== "") {
+          return String(val).trim();
+        }
+      }
+      return "";
     }
 
     function buscarItemPorCodigo(codigo) {
@@ -506,7 +534,7 @@
       document.getElementById('vueltas-display').innerText = `$${vueltas.toLocaleString('es-CO')}`;
     }
 
-    function coincideToken(token, codNorm, prodNorm, precioNum) {
+    function coincideToken(token, codNorm, prodNorm, ubNorm, precioNum) {
       if (/^\d+$/.test(token)) {
         const precioStr = String(Math.round(precioNum));
         const milesStr = String(Math.round(precioNum / 1000));
@@ -514,10 +542,10 @@
           precioStr.startsWith(token) ||
           milesStr === token ||
           milesStr.startsWith(token);
-        return matchPrecio || codNorm.includes(token) || prodNorm.includes(token);
+        return matchPrecio || codNorm.includes(token) || prodNorm.includes(token) || ubNorm.includes(token);
       }
 
-      const texto = `${codNorm} ${prodNorm}`;
+      const texto = `${codNorm} ${prodNorm} ${ubNorm}`;
       return texto.includes(token);
     }
 
@@ -540,8 +568,9 @@
         if (!info || typeof info !== "object") return false;
         const codNorm = normalizarTexto(cod);
         const prodNorm = normalizarTexto(info.producto);
+        const ubNorm = normalizarTexto(obtenerUbicacion(info));
         const precioNum = parsearPrecio(info.precio);
-        return tokens.every(token => coincideToken(token, codNorm, prodNorm, precioNum));
+        return tokens.every(token => coincideToken(token, codNorm, prodNorm, ubNorm, precioNum));
       });
 
       if (matches.length === 0) {
@@ -557,11 +586,25 @@
       box.innerHTML = visibles.map(([cod, info]) => {
         const codLimpio = String(cod).trim();
         const precioNum = parsearPrecio(info.precio);
+        const stockVal = obtenerStock(info);
+        const ubicacionVal = obtenerUbicacion(info);
         const codEscapado = codLimpio.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
+        const stockTexto = stockVal === null
+          ? "Stock: —"
+          : (Number(stockVal) === 0
+              ? `<span class="res-stock-zero">Stock: 0</span>`
+              : `Stock: ${stockVal}`);
+
+        const ubicTexto = ubicacionVal ? ` · Ub: ${ubicacionVal}` : " · Ub: —";
+
         return `
           <div class="res-item" onclick="agregarAlCarrito('${codEscapado}'); limpiarBusqueda();">
-            <span>${info.producto} <small style="color:#888;">(${codLimpio})</small></span>
-            <strong style="color:var(--green);">$${precioNum.toLocaleString('es-CO')}</strong>
+            <div class="res-main">
+              <div class="res-title">${info.producto}</div>
+              <div class="res-meta">(${codLimpio} · ${stockTexto}${ubicTexto})</div>
+            </div>
+            <strong class="res-price">$${precioNum.toLocaleString('es-CO')}</strong>
           </div>
         `;
       }).join('') + aviso;
