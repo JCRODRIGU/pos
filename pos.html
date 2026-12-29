@@ -15,6 +15,10 @@
       --blue: #3498db;
       --red: #e74c3c;
       --accent: #00e676;
+      --font-scale: 1.22; /* Ajusta aquí si quieres más (1.3) o menos (1.1) */
+    }
+    html {
+      font-size: calc(16px * var(--font-scale));
     }
     * { box-sizing: border-box; }
     body {
@@ -22,10 +26,12 @@
       background-color: var(--bg);
       color: var(--text);
       margin: 0;
-      padding: 12px 12px 140px 12px;
+      padding: 12px 12px 170px 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
+      font-size: 1rem;
+      line-height: 1.35;
     }
     .top-bar {
       width: 100%;
@@ -36,15 +42,15 @@
       gap: 8px;
       margin-bottom: 8px;
     }
-    h2 { margin: 0; color: #fff; font-size: 1.05rem; }
+    h2 { margin: 0; color: #fff; font-size: 1.15rem; }
     .nav-link {
       text-decoration: none;
       background: #252525;
       color: var(--accent);
       border: 1px solid #3a3a3a;
-      padding: 6px 10px;
+      padding: 7px 12px;
       border-radius: 8px;
-      font-size: 0.78rem;
+      font-size: 0.9rem;
       font-weight: bold;
       white-space: nowrap;
     }
@@ -72,61 +78,62 @@
 
     .status-bar {
       width: 100%; max-width: 440px;
-      font-size: 0.8rem; color: #aaa; text-align: center;
-      margin: 6px 0; cursor: pointer;
+      font-size: 0.92rem; color: #bbb; text-align: center;
+      margin: 8px 0; cursor: pointer;
     }
 
     .card {
       width: 100%; max-width: 440px;
       background: var(--card); border-radius: 12px;
-      padding: 12px; border: 1px solid var(--border);
-      margin-bottom: 10px;
+      padding: 13px; border: 1px solid var(--border);
+      margin-bottom: 11px;
     }
 
     .search-row { display: flex; gap: 6px; }
     .search-row input {
-      flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #444;
-      background: #252525; color: #fff; font-size: 0.95rem;
+      flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #444;
+      background: #252525; color: #fff; font-size: 1.05rem;
     }
     .btn {
-      padding: 10px 14px; border: none; border-radius: 8px;
-      font-weight: bold; cursor: pointer; font-size: 0.9rem;
+      padding: 11px 15px; border: none; border-radius: 8px;
+      font-weight: bold; cursor: pointer; font-size: 1rem;
     }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-blue { background: var(--blue); color: #fff; }
     .btn-green { background: var(--green); color: #111; }
     .btn-dark { background: #2c2c2c; color: #fff; border: 1px solid #444; }
 
-    #resultados-busqueda { max-height: 190px; overflow-y: auto; margin-top: 6px; }
+    #resultados-busqueda { max-height: 230px; overflow-y: auto; margin-top: 8px; }
     .res-item {
-      padding: 8px; border-bottom: 1px solid #2f2f2f; cursor: pointer;
-      display: flex; justify-content: space-between; gap: 8px; font-size: 0.88rem;
+      padding: 10px 8px; border-bottom: 1px solid #2f2f2f; cursor: pointer;
+      display: flex; justify-content: space-between; gap: 8px; font-size: 0.98rem;
     }
+    .res-item small { font-size: 0.82rem; }
     .res-item:active { background: #2c2c2c; }
 
     .cart-header {
       display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 8px; font-weight: bold; color: #fff; font-size: 0.95rem;
+      margin-bottom: 8px; font-weight: bold; color: #fff; font-size: 1.05rem;
     }
     .cart-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 0; border-bottom: 1px solid #2d2d2d; gap: 8px;
+      padding: 10px 0; border-bottom: 1px solid #2d2d2d; gap: 8px;
     }
     .cart-info { flex: 1; }
-    .cart-name { font-size: 0.9rem; font-weight: bold; color: #fff; }
-    .cart-meta { font-size: 0.78rem; color: #999; margin-top: 2px; }
+    .cart-name { font-size: 1rem; font-weight: bold; color: #fff; }
+    .cart-meta { font-size: 0.86rem; color: #aaa; margin-top: 3px; }
     .cart-controls { display: flex; align-items: center; gap: 6px; }
     .qty-btn {
-      width: 28px; height: 28px; border-radius: 6px; border: 1px solid #444;
-      background: #2a2a2a; color: #fff; font-weight: bold; font-size: 1rem;
+      width: 34px; height: 34px; border-radius: 7px; border: 1px solid #444;
+      background: #2a2a2a; color: #fff; font-weight: bold; font-size: 1.15rem;
     }
-    .qty-val { min-width: 18px; text-align: center; font-weight: bold; }
+    .qty-val { min-width: 22px; text-align: center; font-weight: bold; font-size: 1.05rem; }
 
     .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .field label { display: block; font-size: 0.75rem; color: #aaa; margin-bottom: 4px; }
+    .field label { display: block; font-size: 0.86rem; color: #bbb; margin-bottom: 4px; }
     .field input, .field select {
-      width: 100%; padding: 9px; border-radius: 8px;
-      border: 1px solid #444; background: #252525; color: #fff; font-size: 0.95rem;
+      width: 100%; padding: 10px; border-radius: 8px;
+      border: 1px solid #444; background: #252525; color: #fff; font-size: 1.02rem;
     }
     .field input:disabled {
       background: #1c1c1c;
@@ -137,14 +144,14 @@
     .bottom-bar {
       position: fixed; bottom: 0; left: 0; right: 0;
       background: #181818; border-top: 1px solid #333;
-      padding: 10px 14px; display: flex; justify-content: center; z-index: 50;
+      padding: 11px 14px; display: flex; justify-content: center; z-index: 50;
     }
     .bottom-inner {
       width: 100%; max-width: 440px;
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .total-label { font-size: 0.75rem; color: #aaa; }
-    .total-val { font-size: 1.45rem; font-weight: bold; color: var(--accent); }
+    .total-label { font-size: 0.82rem; color: #bbb; }
+    .total-val { font-size: 1.55rem; font-weight: bold; color: var(--accent); }
 
     .modal-bg {
       display: none; position: fixed; inset: 0;
@@ -152,8 +159,8 @@
       align-items: center; justify-content: center; padding: 16px;
     }
     .receipt-box {
-      background: #fff; color: #000; width: 100%; max-width: 340px;
-      padding: 16px; border-radius: 8px; font-family: monospace; font-size: 12px;
+      background: #fff; color: #000; width: 100%; max-width: 360px;
+      padding: 16px; border-radius: 8px; font-family: monospace; font-size: 13.5px;
       max-height: 90vh; overflow-y: auto;
     }
     .receipt-box pre { white-space: pre-wrap; margin: 0; font-family: inherit; }
@@ -171,7 +178,7 @@
 <body>
 
   <div class="top-bar">
-    <h2>Librería Logos — POS Móvil V.10.10</h2>
+    <h2>Librería Logos — POS Móvil V.10.11</h2>
     <a class="nav-link" href="./index.html">Inventario</a>
   </div>
 
@@ -191,10 +198,10 @@
   <div class="card">
     <div class="cart-header">
       <span id="cart-count">Carrito (0 und)</span>
-      <button class="btn btn-dark" style="padding:4px 8px; font-size:0.75rem;" onclick="vaciarCarrito()">Vaciar</button>
+      <button class="btn btn-dark" style="padding:6px 10px; font-size:0.86rem;" onclick="vaciarCarrito()">Vaciar</button>
     </div>
     <div id="cart-list">
-      <div style="text-align:center; color:#777; font-size:0.85rem; padding:12px 0;">
+      <div style="text-align:center; color:#888; font-size:0.96rem; padding:12px 0;">
         Escanea un código o busca un producto
       </div>
     </div>
@@ -221,8 +228,8 @@
         <input type="number" id="recibido-input" placeholder="Ej: 50000" oninput="actualizarTotales()">
       </div>
     </div>
-    <div style="display:flex; justify-content:space-between; margin-top:10px; font-size:0.95rem;">
-      <span style="color:#aaa;">Vueltas:</span>
+    <div style="display:flex; justify-content:space-between; margin-top:10px; font-size:1.05rem;">
+      <span style="color:#bbb;">Vueltas:</span>
       <strong id="vueltas-display" style="color:var(--blue);">$0</strong>
     </div>
   </div>
@@ -233,7 +240,7 @@
         <div class="total-label">TOTAL A PAGAR</div>
         <div class="total-val" id="total-display">$0</div>
       </div>
-      <button id="btn-cobrar" class="btn btn-green" style="padding:12px 18px; font-size:1rem;" onclick="finalizarVenta()">
+      <button id="btn-cobrar" class="btn btn-green" style="padding:13px 18px; font-size:1.05rem;" onclick="finalizarVenta()">
         Cobrar / Recibo
       </button>
     </div>
@@ -425,3 +432,322 @@
       const video = document.querySelector("#scanner-container video");
       if (!video || video.paused || video.readyState < 2) {
         reiniciarEscaner();
+      }
+    }
+
+    function renderCarrito() {
+      const cont = document.getElementById('cart-list');
+      const totalItems = carrito.reduce((acc, p) => acc + p.cantidad, 0);
+      document.getElementById('cart-count').innerText = `Carrito (${totalItems} und)`;
+
+      if (carrito.length === 0) {
+        cont.innerHTML = `<div style="text-align:center; color:#888; font-size:0.96rem; padding:12px 0;">Escanea un código o busca un producto</div>`;
+      } else {
+        cont.innerHTML = carrito.map(p => `
+          <div class="cart-item">
+            <div class="cart-info">
+              <div class="cart-name">${p.producto}</div>
+              <div class="cart-meta">$${p.precio.toLocaleString('es-CO')} c/u · Sub: $${(p.precio * p.cantidad).toLocaleString('es-CO')}</div>
+            </div>
+            <div class="cart-controls">
+              <button class="qty-btn" onclick="cambiarCantidad('${p.codigo}', -1)">-</button>
+              <span class="qty-val">${p.cantidad}</span>
+              <button class="qty-btn" onclick="cambiarCantidad('${p.codigo}', 1)">+</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      actualizarTotales();
+    }
+
+    function obtenerTotal() {
+      return carrito.reduce((acc, p) => acc + (p.precio * p.cantidad), 0);
+    }
+
+    function esPagoEfectivo() {
+      return document.getElementById('metodo-pago').value === "Efectivo";
+    }
+
+    function manejarCambioMetodoPago() {
+      const inputRecibido = document.getElementById('recibido-input');
+      const labelRecibido = document.getElementById('recibido-label');
+      const total = obtenerTotal();
+
+      if (esPagoEfectivo()) {
+        inputRecibido.disabled = false;
+        inputRecibido.placeholder = "Ej: 50000";
+        labelRecibido.innerText = "Efectivo recibido ($)";
+        if (Number(inputRecibido.value) === total && total > 0) {
+          inputRecibido.value = "";
+        }
+      } else {
+        inputRecibido.disabled = true;
+        inputRecibido.placeholder = "Pago exacto";
+        labelRecibido.innerText = "Valor exacto ($)";
+        inputRecibido.value = total > 0 ? total : "";
+      }
+      actualizarTotales();
+    }
+
+    function actualizarTotales() {
+      const total = obtenerTotal();
+      const inputRecibido = document.getElementById('recibido-input');
+      document.getElementById('total-display').innerText = `$${total.toLocaleString('es-CO')}`;
+
+      if (!esPagoEfectivo()) {
+        inputRecibido.disabled = true;
+        inputRecibido.value = total > 0 ? total : "";
+        document.getElementById('vueltas-display').innerText = "$0";
+        return;
+      }
+
+      const recibido = Number(inputRecibido.value) || 0;
+      const vueltas = recibido > total ? recibido - total : 0;
+      document.getElementById('vueltas-display').innerText = `$${vueltas.toLocaleString('es-CO')}`;
+    }
+
+    function coincideToken(token, codNorm, prodNorm, precioNum) {
+      if (/^\d+$/.test(token)) {
+        const precioStr = String(Math.round(precioNum));
+        const milesStr = String(Math.round(precioNum / 1000));
+        const matchPrecio =
+          precioStr.startsWith(token) ||
+          milesStr === token ||
+          milesStr.startsWith(token);
+        return matchPrecio || codNorm.includes(token) || prodNorm.includes(token);
+      }
+
+      const texto = `${codNorm} ${prodNorm}`;
+      return texto.includes(token);
+    }
+
+    function filtrarManual() {
+      const qRaw = document.getElementById('buscar-input').value;
+      const q = normalizarTexto(qRaw);
+      const box = document.getElementById('resultados-busqueda');
+      if (q.length < 2) { box.innerHTML = ""; return; }
+
+      const qExpandido = q
+        .replace(/([a-z]+)(\d+)/g, '$1 $2')
+        .replace(/(\d+)([a-z]+)/g, '$1 $2');
+      const tokens = qExpandido.split(/\s+/).filter(Boolean);
+
+      const entradas = Array.isArray(inventarioDB)
+        ? inventarioDB.map(item => [String(item.codigo ?? item.id ?? "").trim(), item])
+        : Object.entries(inventarioDB || {});
+
+      const matches = entradas.filter(([cod, info]) => {
+        if (!info || typeof info !== "object") return false;
+        const codNorm = normalizarTexto(cod);
+        const prodNorm = normalizarTexto(info.producto);
+        const precioNum = parsearPrecio(info.precio);
+        return tokens.every(token => coincideToken(token, codNorm, prodNorm, precioNum));
+      });
+
+      if (matches.length === 0) {
+        box.innerHTML = `<div class="res-item" style="color:#aaa;">Sin coincidencias</div>`;
+        return;
+      }
+
+      const visibles = matches.slice(0, 30);
+      const aviso = matches.length > 30
+        ? `<div class="res-item" style="color:#aaa; cursor:default;">Mostrando 30 de ${matches.length} — escribe más detalle para filtrar</div>`
+        : "";
+
+      box.innerHTML = visibles.map(([cod, info]) => {
+        const codLimpio = String(cod).trim();
+        const precioNum = parsearPrecio(info.precio);
+        const codEscapado = codLimpio.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        return `
+          <div class="res-item" onclick="agregarAlCarrito('${codEscapado}'); limpiarBusqueda();">
+            <span>${info.producto} <small style="color:#888;">(${codLimpio})</small></span>
+            <strong style="color:var(--green);">$${precioNum.toLocaleString('es-CO')}</strong>
+          </div>
+        `;
+      }).join('') + aviso;
+    }
+
+    async function finalizarVenta() {
+      if (carrito.length === 0 || enviandoVenta) {
+        if (carrito.length === 0) alert("Agrega al menos un producto.");
+        return;
+      }
+
+      const total = obtenerTotal();
+      const metodo = document.getElementById('metodo-pago').value;
+      const esEfectivo = metodo === "Efectivo";
+      const recibidoRaw = Number(document.getElementById('recibido-input').value) || 0;
+
+      if (esEfectivo && recibidoRaw > 0 && recibidoRaw < total) {
+        alert(`Efectivo insuficiente. Faltan $${(total - recibidoRaw).toLocaleString('es-CO')}.`);
+        return;
+      }
+
+      enviandoVenta = true;
+      const btnCobrar = document.getElementById('btn-cobrar');
+      btnCobrar.disabled = true;
+
+      const cliente = (document.getElementById('cliente-input').value || "").trim() || "Consumidor Final";
+      const recibidoInput = esEfectivo ? (recibidoRaw > 0 ? recibidoRaw : total) : total;
+      const vueltas = esEfectivo ? Math.max(0, recibidoInput - total) : 0;
+      const ahora = new Date();
+      const fechaStr = ahora.toLocaleDateString('es-CO');
+      const horaStr = ahora.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+      const facturaId = `MOV-${ahora.getFullYear().toString().slice(-2)}${String(ahora.getMonth()+1).padStart(2,'0')}${String(ahora.getDate()).padStart(2,'0')}-${String(ahora.getHours()).padStart(2,'0')}${String(ahora.getMinutes()).padStart(2,'0')}`;
+
+      const lineas = [
+        "   LIBRERIA CRISTIANA LOGOS",
+        " Calle 35C Sur No 78A-18",
+        "  Kennedy Central, Bogota",
+        "     Cel: 312-5756581",
+        "------------------------------",
+        `Recibo : ${facturaId}`,
+        `Fecha  : ${fechaStr} ${horaStr}`,
+        `Cliente: ${cliente}`,
+        `Pago   : ${metodo}`,
+        "------------------------------"
+      ];
+      carrito.forEach(p => {
+        const sub = p.precio * p.cantidad;
+        lineas.push(`${p.cantidad} x ${p.producto}`);
+        lineas.push(`    $${p.precio.toLocaleString('es-CO')} = $${sub.toLocaleString('es-CO')}`);
+      });
+      lineas.push("------------------------------");
+      lineas.push(`TOTAL   : $${total.toLocaleString('es-CO')}`);
+      lineas.push(`RECIBIDO: $${recibidoInput.toLocaleString('es-CO')}`);
+      lineas.push(`VUELTAS : $${vueltas.toLocaleString('es-CO')}`);
+      lineas.push("------------------------------");
+      lineas.push("  ¡Gracias por su compra!");
+
+      const payloadVenta = {
+        tipo: "VENTA_POS",
+        factura: facturaId,
+        fecha: `${fechaStr} ${horaStr}`,
+        cliente: cliente,
+        metodo: metodo,
+        total: total,
+        recibido: recibidoInput,
+        vueltas: vueltas,
+        items: carrito.map(p => ({ ...p }))
+      };
+      ultimaVentaPayload = payloadVenta;
+
+      ultimoReciboTexto = lineas.join("\n");
+      document.getElementById('texto-recibo').innerText = ultimoReciboTexto;
+      document.getElementById('modal-recibo').style.display = "flex";
+
+      try {
+        document.getElementById('status').innerText = "⏳ Guardando venta en Sheets...";
+        await fetch(URL_APPS_SCRIPT, {
+          method: "POST",
+          mode: "no-cors",
+          body: JSON.stringify(payloadVenta)
+        });
+        document.getElementById('status').innerText = "✓ Venta registrada en Sheets";
+      } catch (e) {
+        document.getElementById('status').innerText = "⚠️ Error guardando en Sheets";
+      } finally {
+        enviandoVenta = false;
+        btnCobrar.disabled = false;
+      }
+    }
+
+    async function imprimirEnCaja() {
+      if (!ultimaVentaPayload) return;
+      const btn = document.getElementById('btn-imprimir-caja');
+      btn.disabled = true;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      try {
+        const res = await fetch(URL_IMPRESORA_CAJA, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-POS-Token": TOKEN_IMPRESORA_CAJA
+          },
+          body: JSON.stringify(ultimaVentaPayload),
+          signal: ctrl.signal
+        });
+        const data = await res.json();
+        alert(data.ok ? `Recibo ${data.factura} enviado a IMPRESORA_POS.` : `Error: ${data.error}`);
+      } catch (e) {
+        alert("No se pudo conectar con la impresora de caja (revisa Wi-Fi / PC encendida).");
+      } finally {
+        clearTimeout(timer);
+        btn.disabled = false;
+      }
+    }
+
+    function enviarWhatsApp() {
+      const url = `https://wa.me/?text=${encodeURIComponent(ultimoReciboTexto)}`;
+      window.open(url, "_blank");
+    }
+
+    function cerrarRecibo() {
+      document.getElementById('modal-recibo').style.display = "none";
+      carrito = [];
+      ultimaVentaPayload = null;
+      document.getElementById('recibido-input').value = "";
+      document.getElementById('cliente-input').value = "";
+      document.getElementById('metodo-pago').value = "Efectivo";
+      manejarCambioMetodoPago();
+      renderCarrito();
+    }
+
+    function iniciarEscaner() {
+      if (escanerIniciando) return;
+      escanerIniciando = true;
+
+      Quagga.init({
+        inputStream: {
+          name: "Live", type: "LiveStream",
+          target: document.querySelector('#scanner-container'),
+          constraints: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }
+        },
+        locator: { patchSize: "medium", halfSample: true },
+        numOfWorkers: 2, frequency: 10,
+        decoder: { readers: ["ean_reader", "ean_8_reader", "code_128_reader", "upc_reader", "upc_e_reader"] },
+        locate: true
+      }, function(err) {
+        escanerIniciando = false;
+        if (err) {
+          document.getElementById('status').innerText = "Error iniciando cámara: " + err;
+          return;
+        }
+        Quagga.start();
+      });
+
+      if (!listenerRegistrado) {
+        listenerRegistrado = true;
+        Quagga.onDetected(function(result) {
+          if (bloqueado) return;
+          if (result && result.codeResult && result.codeResult.code) {
+            bloqueado = true;
+            playBeep();
+            const codigo = String(result.codeResult.code).trim();
+            agregarAlCarrito(codigo);
+            setTimeout(() => { bloqueado = false; }, 1600);
+          }
+        });
+
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) {
+            const video = document.querySelector("#scanner-container video");
+            if (!video || video.paused || video.readyState < 2) {
+              reiniciarEscaner();
+            }
+          }
+        });
+      }
+    }
+
+    manejarCambioMetodoPago();
+    cargarInventario();
+    iniciarEscaner();
+  </script>
+</body>
+</html>
+```[cite: 1]
+
+### Verificación rápida
+* Abre `pos.html` en el teléfono y revisa que textos, buscador y botones `+`/`-` se lean sin hacer zoom manual; si aún te parece pequeño o se aprieta mucho el `TOTAL A PAGAR`, cambia `--font-scale: 1.22` a `1.15` o `1.3`.
