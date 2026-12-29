@@ -171,7 +171,7 @@
 <body>
 
   <div class="top-bar">
-    <h2>Librería Logos — POS Móvil V.10.8</h2>
+    <h2>Librería Logos — POS Móvil V.10.9</h2>
     <a class="nav-link" href="./index.html">Inventario</a>
   </div>
 
@@ -262,6 +262,8 @@
     let enviandoVenta = false;
     let ultimoReciboTexto = "";
     let ultimaVentaPayload = null;
+    let escanerIniciando = false;
+    let listenerRegistrado = false;
 
     function normalizarTexto(texto) {
       return String(texto ?? "")
@@ -359,12 +361,46 @@
       renderCarrito();
     }
 
+    function detenerEscaner() {
+      try {
+        if (typeof Quagga !== "undefined") {
+          Quagga.stop();
+        }
+      } catch (e) {}
+
+      const cont = document.querySelector("#scanner-container");
+      const video = cont ? cont.querySelector("video") : null;
+      if (video && video.srcObject) {
+        try {
+          video.srcObject.getTracks().forEach(t => t.stop());
+        } catch (e) {}
+        video.srcObject = null;
+      }
+      if (cont) {
+        cont.querySelectorAll("video, canvas").forEach(el => el.remove());
+      }
+    }
+
+    async function reiniciarEscaner() {
+      if (escanerIniciando) return;
+      escanerIniciando = true;
+      detenerEscaner();
+      await new Promise(r => setTimeout(r, 250));
+      escanerIniciando = false;
+      iniciarEscaner();
+    }
+
     function vaciarCarrito() {
       if (carrito.length === 0) return;
-      if (confirm("¿Vaciar el carrito actual?")) {
-        carrito = [];
-        document.getElementById('recibido-input').value = "";
-        renderCarrito();
+      if (!confirm("¿Vaciar el carrito actual?")) return;
+
+      carrito = [];
+      document.getElementById("recibido-input").value = "";
+      renderCarrito();
+
+      const video = document.querySelector("#scanner-container video");
+      if (!video || video.paused || video.readyState < 2) {
+        reiniciarEscaner();
       }
     }
 
@@ -611,56 +647,4 @@
       }
     }
 
-    function enviarWhatsApp() {
-      const url = `https://wa.me/?text=${encodeURIComponent(ultimoReciboTexto)}`;
-      window.open(url, "_blank");
-    }
-
-    function cerrarRecibo() {
-      document.getElementById('modal-recibo').style.display = "none";
-      carrito = [];
-      ultimaVentaPayload = null;
-      document.getElementById('recibido-input').value = "";
-      document.getElementById('cliente-input').value = "";
-      document.getElementById('metodo-pago').value = "Efectivo";
-      manejarCambioMetodoPago();
-      renderCarrito();
-    }
-
-    function iniciarEscaner() {
-      Quagga.init({
-        inputStream: {
-          name: "Live", type: "LiveStream",
-          target: document.querySelector('#scanner-container'),
-          constraints: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }
-        },
-        locator: { patchSize: "medium", halfSample: true },
-        numOfWorkers: 2, frequency: 10,
-        decoder: { readers: ["ean_reader", "ean_8_reader", "code_128_reader", "upc_reader", "upc_e_reader"] },
-        locate: true
-      }, function(err) {
-        if (err) {
-          document.getElementById('status').innerText = "Error iniciando cámara: " + err;
-          return;
-        }
-        Quagga.start();
-      });
-
-      Quagga.onDetected(function(result) {
-        if (bloqueado) return;
-        if (result && result.codeResult && result.codeResult.code) {
-          bloqueado = true;
-          playBeep();
-          const codigo = String(result.codeResult.code).trim();
-          agregarAlCarrito(codigo);
-          setTimeout(() => { bloqueado = false; }, 1600);
-        }
-      });
-    }
-
-    manejarCambioMetodoPago();
-    cargarInventario();
-    iniciarEscaner();
-  </script>
-</body>
-</html>
+    function enviarWhatsApp()
